@@ -1,0 +1,183 @@
+<template>
+    <div class="slds-box slds-theme_default">
+        <div class="slds-page-header">
+            <div class="slds-page-header__row">
+                <div class="slds-page-header__col-title">
+                    <div class="slds-media">
+                        <div class="slds-media__body">
+                            <h1 class="slds-page-header__title slds-truncate" title="Permission Set License Notifier">Permission Set License Notifier</h1>
+                            <p class="slds-page-header__subtitle">Monitor and notify about expiring permission set licenses</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="slds-section slds-is-open">
+            <div class="slds-section__content">
+                <!-- Notification Configuration -->
+                <div class="slds-grid slds-gutters slds-wrap">
+                    <div class="slds-col slds-size_1-of-1 slds-medium-size_1-of-2">
+                        <div class="slds-card">
+                            <div class="slds-card__header slds-grid">
+                                <header class="slds-section__header">
+                                    <h2 class="slds-section__title slds-truncate" title="Configuration">Configuration</h2>
+                                </header>
+                            </div>
+                            <div class="slds-card__body">
+                                <div class="slds-form slds-form_stacked">
+                                    <div class="slds-form-element">
+                                        <label class="slds-form-element__label" for="daysThreshold">Expiration Threshold (days)</label>
+                                        <div class="slds-form-element__control">
+                                            <input type="number" 
+                                                   id="daysThreshold" 
+                                                   class="slds-input" 
+                                                   value={daysThreshold} 
+                                                   onchange={handleDaysThresholdChange}
+                                                   min="1"
+                                                   max="365"/>
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="slds-form-element">
+                                        <label class="slds-form-element__label">Select Recipients</label>
+                                        <div class="slds-form-element__control">
+                                            <p class="slds-text-body_small slds-m-bottom_small">Select system administrators to notify</p>
+                                            <!-- Dynamic recipient selection -->
+                                            <template for:each={systemAdmins} for:item="admin">
+                                                <div class="slds-checkbox" key={admin.Id}>
+                                                    <input type="checkbox" 
+                                                           id="recipient-{admin.Id}" 
+                                                           value={admin.Id}
+                                                           onchange={handleRecipientChange}>
+                                                    <label class="slds-checkbox__label" for="recipient-{admin.Id}">
+                                                        <span class="slds-checkbox_faux"></span>
+                                                        <span class="slds-form-element__label">{admin.Name}</span>
+                                                    </label>
+                                                </div>
+                                            </template>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="slds-col slds-size_1-of-1 slds-medium-size_1-of-2">
+                        <div class="slds-card">
+                            <div class="slds-card__header slds-grid">
+                                <header class="slds-section__header">
+                                    <h2 class="slds-section__title slds-truncate" title="Permission Sets">Permission Sets</h2>
+                                </header>
+                            </div>
+                            <div class="slds-card__body">
+                                <div class="slds-form slds-form_stacked">
+                                    <div class="slds-form-element">
+                                        <label class="slds-form-element__label">Select Permission Sets to Monitor</label>
+                                        <div class="slds-form-element__control">
+                                            <p class="slds-text-body_small slds-m-bottom_small">Select which permission set licenses to monitor for expiration</p>
+                                            
+                                            <template if:true={isLoading}>
+                                                <lightning-spinner alternative-text="Loading permission sets..." size="small"></lightning-spinner>
+                                            </template>
+                                            
+                                            <template if:false={isLoading}>
+                                                <div class="slds-max-medium-table_stacked">
+                                                    <table class="slds-table slds-table_bordered slds-table_cell-buffer">
+                                                        <thead>
+                                                            <tr class="slds-line-height_reset">
+                                                                <th class="slds-text-title_caps" scope="col">
+                                                                    <div class="slds-truncate" title="License Name">License Name</div>
+                                                                </th>
+                                                                <th class="slds-text-title_caps" scope="col">
+                                                                    <div class="slds-truncate" title="Expiration Date">Expiration Date</div>
+                                                                </th>
+                                                                <th class="slds-text-title_caps" scope="col">
+                                                                    <div class="slds-truncate" title="Action">Action</div>
+                                                                </th>
+                                                            </tr>
+                                                        </thead>
+                                                        <tbody>
+                                                            <template for:each={permissionSetLicenses} for:item="license">
+                                                                <tr key={license.Id}>
+                                                                    <td>
+                                                                        <div class="slds-truncate" title={license.DeveloperName}>{license.DeveloperName}</div>
+                                                                    </td>
+                                                                    <td>
+                                                                        <div class="slds-truncate" title={license.ExpirationDate}>{license.ExpirationDate}</div>
+                                                                    </td>
+                                                                    <td>
+                                                                        <input type="checkbox"
+                                                                            name="licenseCheckbox"
+                                                                            value={license.Id}
+                                                                            checked={license.checked}
+                                                                            onchange={handleLicenseChange}>
+                                                                    </td>
+                                                                </tr>
+                                                            </template>
+                                                        </tbody>
+                                                    </table>
+                                                </div>
+                                            </template>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Action Buttons -->
+                <div class="slds-grid slds-gutters slds-wrap slds-m-top_medium">
+                    <div class="slds-col slds-size_1-of-1">
+                        <lightning-button label="Send Notification Now"
+                                          variant="brand"
+                                          onclick={handleSendNotification}
+                                          disabled={isLoading}
+                                          class="slds-m-right_small">
+                        </lightning-button>
+                        
+                        <lightning-button label="Schedule Daily Check"
+                                          variant="outline-brand"
+                                          disabled={isLoading}>
+                        </lightning-button>
+                    </div>
+                </div>
+                
+                <!-- Results -->
+                <template if:true={notificationResult}>
+                    <div class="slds-alert slds-alert_success slds-m-top_medium" role="alert" if:true={notificationResult.success}>
+                        <span class="slds-assistive-text">Success</span>
+                        <p>{notificationResult.message}</p>
+                    </div>
+                    <div class="slds-alert slds-alert_error slds-m-top_medium" role="alert" if:false={notificationResult.success}>
+                        <span class="slds-assistive-text">Error</span>
+                        <p>{notificationResult.message}</p>
+                    </div>
+                </template>
+                
+                <!-- Status Info -->
+                <div class="slds-grid slds-gutters slds-wrap slds-m-top_medium">
+                    <div class="slds-col slds-size_1-of-1 slds-medium-size_1-of-3">
+                        <div class="slds-box slds-box_x-small slds-theme_info">
+                            <p class="slds-text-heading_small">Selected Licenses</p>
+                            <p class="slds-text-heading_medium">{selectedLicensesCount}</p>
+                        </div>
+                    </div>
+                    <div class="slds-col slds-size_1-of-1 slds-medium-size_1-of-3">
+                        <div class="slds-box slds-box_x-small slds-theme_info">
+                            <p class="slds-text-heading_small">Selected Recipients</p>
+                            <p class="slds-text-heading_medium">{selectedRecipientsCount}</p>
+                        </div>
+                    </div>
+                    <div class="slds-col slds-size_1-of-1 slds-medium-size_1-of-3">
+                        <div class="slds-box slds-box_x-small slds-theme_info">
+                            <p class="slds-text-heading_small">Threshold Days</p>
+                            <p class="slds-text-heading_medium">{daysThreshold}</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</template>

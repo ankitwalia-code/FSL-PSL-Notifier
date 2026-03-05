@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<LightningComponentBundle xmlns="http://soap.sforce.com/2006/04/metadata">
+    <apiVersion>57.0</apiVersion>
+    <isExposed>true</isExposed>
+    <masterLabel>Permission Set License Notifier</masterLabel>
+    <description>Component to configure and send notifications for expiring permission set licenses</description>
+    <targets>
+        <target>lightning__RecordPage</target>
+        <target>lightning__AppPage</target>
+        <target>lightning__HomePage</target>
+        <target>lightning__Tab</target>
+        <target>lightning__FlowScreen</target>
+    </targets>
+    <targetConfigs>
+        <targetConfig targets="lightning__RecordPage">
+            <property name="daysThreshold" type="Integer" label="Expiration Threshold (days)" description="Number of days before expiration to trigger notification" default="7"/>
+        </targetConfig>
+        <targetConfig targets="lightning__AppPage">
+            <property name="daysThreshold" type="Integer" label="Expiration Threshold (days)" description="Number of days before expiration to trigger notification" default="7"/>
+        </targetConfig>
+        <targetConfig targets="lightning__HomePage">
+            <property name="daysThreshold" type="Integer" label="Expiration Threshold (days)" description="Number of days before expiration to trigger notification" default="7"/>
+        </targetConfig>
+    </targetConfigs>
+</LightningComponentBundle>
